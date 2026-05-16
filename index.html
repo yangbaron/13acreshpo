@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SP Bindings — 26/27 Collection</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Familjen+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --white:#ffffff;
+  --off:#fafaf8;
+  --off2:#f4f2ef;
+  --pink:#F2CECE;
+  --pink-mid:#E8A8A8;
+  --pink-deep:#C97A7A;
+  --ink:#1a1a1a;
+  --ink2:#3a3a3a;
+  --muted:#8a8a8a;
+  --line:#e8e4df;
+  --line2:#d8d4cf;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--white);color:var(--ink);overflow-x:hidden}
+.display{font-family:'Familjen Grotesk',sans-serif;font-weight:700;line-height:0.95;letter-spacing:-0.03em}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:1.4rem 3rem;background:rgba(255,255,255,0.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--line)}
+.nav-logo{display:flex;align-items:center;gap:10px;font-family:'Familjen Grotesk',sans-serif;font-weight:700;font-size:18px;letter-spacing:0.06em;color:var(--ink)}
+.nav-logo-img{height:36px;width:auto;display:block}
+.nav-logo em{font-style:normal;color:var(--pink-deep)}
+.nav-links{display:flex;gap:2.5rem;align-items:center}
+.nav-link{font-size:12px;letter-spacing:0.08em;color:var(--muted);text-decoration:none;transition:color .2s;text-transform:uppercase}
+.nav-link:hover{color:var(--ink)}
+.nav-cart{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:0.08em;text-transform:uppercase;padding:9px 22px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif}
+.nav-cart:hover{background:var(--ink);color:var(--white)}
+.cart-badge{width:18px;height:18px;border-radius:50%;background:var(--pink-deep);color:var(--white);font-size:9px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* HERO */
+.hero{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;padding:7rem 3rem 4rem;gap:4rem;align-items:center;background:var(--white);position:relative;overflow:hidden}
+.hero-pink-blob{position:absolute;top:-120px;right:-120px;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,var(--pink) 0%,rgba(242,206,206,0) 70%);pointer-events:none;opacity:0.5}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:2rem;animation:fadeUp .6s ease both}
+.hero-tag-dot{width:6px;height:6px;border-radius:50%;background:var(--pink-deep)}
+.hero-title{font-size:clamp(56px,7vw,88px);margin-bottom:2rem;animation:fadeUp .6s .08s ease both}
+.hero-title .pink{color:var(--pink-deep)}
+.hero-title .light{font-weight:400;font-style:italic;color:var(--muted)}
+.hero-desc{font-size:15px;line-height:1.85;color:var(--ink2);max-width:380px;margin-bottom:2.5rem;animation:fadeUp .6s .16s ease both;font-weight:300}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;animation:fadeUp .6s .22s ease both}
+.btn-fill{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;padding:13px 30px;background:var(--ink);color:var(--white);border:1px solid var(--ink);cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block}
+.btn-fill:hover{background:var(--pink-deep);border-color:var(--pink-deep)}
+.btn-outline{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;padding:13px 30px;background:transparent;color:var(--muted);border:1px solid var(--line2);cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block}
+.btn-outline:hover{color:var(--ink);border-color:var(--ink)}
+.hero-right{display:flex;flex-direction:column;gap:20px;animation:fadeUp .6s .12s ease both;position:relative}
+.hero-img-frame{width:100%;aspect-ratio:3/4;background:#111;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.hero-img-frame img{width:100%;height:100%;object-fit:cover;object-position:center top;display:none}
+.img-ph{display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--line2)}
+.img-ph svg{width:36px;height:36px;stroke:var(--line2);fill:none}
+.img-ph span{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--line2)}
+.hero-weight-pill{position:absolute;bottom:1.5rem;left:1.5rem;transform:none;background:rgba(255,255,255,0.92);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,0.4);padding:10px 18px;display:flex;align-items:center;gap:10px;white-space:nowrap}
+.weight-num{font-family:'Familjen Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--pink-deep)}
+.weight-label{font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted)}
+.hero-data-row{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line)}
+.hero-data-item{padding:16px;border-right:1px solid var(--line)}
+.hero-data-item:last-child{border-right:none}
+.data-label{font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.data-val{font-family:'Familjen Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--ink)}
+
+/* LIGHT SECTION */
+.light-section{padding:7rem 3rem;background:var(--pink);display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.light-kicker{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--pink-deep);margin-bottom:1.2rem;display:flex;align-items:center;gap:8px}
+.light-title{font-size:clamp(40px,5vw,64px);margin-bottom:1.5rem;color:var(--ink)}
+.light-desc{font-size:15px;line-height:1.9;color:var(--ink2);font-weight:300;margin-bottom:2.5rem}
+.weight-compare{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--pink-mid)}
+.wc-item{background:var(--pink);padding:1.8rem 1.5rem}
+.wc-brand{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--pink-deep);margin-bottom:8px}
+.wc-weight{font-family:'Familjen Grotesk',sans-serif;font-size:42px;font-weight:700;color:var(--ink);line-height:1;margin-bottom:4px}
+.wc-unit{font-size:13px;color:var(--muted)}
+.wc-bar{height:3px;background:var(--pink-mid);margin-top:14px;border-radius:2px;overflow:hidden}
+.wc-fill{height:100%;border-radius:2px;background:var(--pink-deep)}
+.wc-item.sp .wc-fill{background:var(--ink)}
+.wc-label{font-size:11px;color:var(--muted);margin-top:8px}
+.light-right{display:flex;flex-direction:column;gap:16px}
+.benefit-card{padding:1.5rem 1.8rem;background:rgba(255,255,255,0.6);border:1px solid var(--pink-mid);display:flex;gap:1.2rem;align-items:flex-start;transition:background .2s}
+.benefit-card:hover{background:rgba(255,255,255,0.9)}
+.benefit-icon{width:36px;height:36px;border-radius:50%;background:var(--white);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;border:1px solid var(--pink-mid)}
+.benefit-title{font-family:'Familjen Grotesk',sans-serif;font-size:15px;font-weight:700;margin-bottom:4px}
+.benefit-desc{font-size:12px;color:var(--ink2);line-height:1.7;font-weight:300}
+
+/* MODELS */
+.models{padding:7rem 3rem;background:var(--white)}
+.section-header{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4rem;border-bottom:1px solid var(--line);padding-bottom:1.5rem}
+.section-label{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);margin-bottom:0.6rem}
+.section-title{font-size:clamp(36px,5vw,56px)}
+.section-count{font-family:'Familjen Grotesk',sans-serif;font-size:72px;font-weight:700;color:var(--line);line-height:1}
+.models-stack{display:flex;flex-direction:column;gap:1px;background:var(--line)}
+.model-row{background:var(--white);display:grid;grid-template-columns:280px 1fr auto;align-items:stretch;transition:background .2s}
+.model-row:hover{background:var(--off)}
+.model-row.top-pick{background:var(--off2)}
+.model-row.top-pick:hover{background:#eee9e4}
+.model-img-col{border-right:1px solid var(--line);aspect-ratio:1/1;background:#ffffff;display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+
+.model-img-col.dual .img-label{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:9px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.model-img-col.triple{display:flex;flex-direction:column;border-right:1px solid var(--line);background:#ffffff;min-width:280px;width:280px}
+.triple-main{flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#ffffff;position:relative}
+.triple-main img{width:100%;height:100%;object-fit:contain;display:none}
+.triple-main img.active{display:block}
+.triple-thumbs{display:flex;border-top:1px solid var(--line);height:72px}
+.triple-thumb{flex:1;cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#ffffff;border-right:1px solid var(--line);position:relative;transition:background .15s}
+.triple-thumb:last-child{border-right:none}
+.triple-thumb img{width:100%;height:100%;object-fit:contain;opacity:0.5;transition:opacity .15s}
+.triple-thumb.active img{opacity:1}
+.triple-thumb.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--ink)}
+.triple-thumb-label{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.model-img-col img{width:100%;height:100%;object-fit:cover;display:none}
+.model-ph{display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--line2)}
+.model-ph svg{width:28px;height:28px;stroke:var(--line2);fill:none}
+.model-ph span{font-size:9px;letter-spacing:0.1em;text-transform:uppercase}
+.model-info{padding:2.5rem 3rem;display:flex;flex-direction:column;justify-content:space-between}
+.model-tier-tag{display:inline-flex;align-items:center;gap:6px;font-size:10px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:1rem}
+.tier-dot{width:5px;height:5px;border-radius:50%;background:var(--pink-deep)}
+.model-name{font-size:clamp(40px,5vw,64px);margin-bottom:0.5rem;letter-spacing:-0.02em}
+.model-sub{font-size:13px;color:var(--muted);font-weight:300;letter-spacing:0.04em;margin-bottom:1.5rem}
+.model-spec-chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.5rem}
+.chip{font-size:11px;letter-spacing:0.04em;padding:5px 12px;border:1px solid var(--line2);color:var(--ink2);background:var(--white)}
+.chip.active{background:var(--pink);border-color:var(--pink-mid);color:var(--ink)}
+.model-hardness{margin-bottom:0}
+.hardness-label{font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.hardness-track{display:flex;gap:4px}
+.h-seg{height:3px;width:28px;background:var(--line)}
+.h-seg.on{background:var(--ink)}
+.model-price-col{padding:2.5rem 2rem;border-left:1px solid var(--line);display:flex;flex-direction:column;align-items:flex-end;justify-content:space-between;min-width:200px}
+.model-price{font-family:'Familjen Grotesk',sans-serif;font-size:36px;font-weight:700;letter-spacing:-0.02em;text-align:right}
+.price-currency{font-size:15px;font-weight:400;color:var(--muted);margin-right:2px}
+.top-pick-badge{font-size:9px;letter-spacing:0.1em;text-transform:uppercase;background:var(--pink);color:var(--pink-deep);padding:4px 10px;border:1px solid var(--pink-mid);align-self:flex-end}
+.size-selector{width:100%;margin-bottom:10px}
+.size-label{font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.size-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.size-btn{font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.04em;padding:8px 4px;border:1.5px solid var(--line2);color:var(--muted);background:transparent;cursor:pointer;transition:all .15s;text-align:center;line-height:1.3}
+.size-btn:hover{border-color:var(--ink2);color:var(--ink)}
+.size-btn.selected{border:2px solid var(--ink);color:var(--white);background:var(--ink);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,0.18)}
+.size-btn .size-code{display:block;font-size:14px;font-weight:700;color:inherit;margin-bottom:1px}
+.size-btn .size-range{display:block;font-size:9px;color:var(--muted);letter-spacing:0.04em}
+.size-btn.selected .size-range{color:rgba(255,255,255,0.7)}
+.model-add{font-family:'DM Sans',sans-serif;font-size:11px;letter-spacing:0.1em;text-transform:uppercase;padding:11px 20px;border:1px solid var(--ink);color:var(--ink);background:transparent;cursor:pointer;transition:all .2s;width:100%;margin-top:auto}
+.model-add:hover{background:var(--ink);color:var(--white)}
+.model-row.top-pick .model-add{background:var(--ink);color:var(--white)}
+.model-row.top-pick .model-add:hover{background:var(--pink-deep);border-color:var(--pink-deep)}
+
+/* FEATURES */
+.features{padding:7rem 3rem;background:var(--off)}
+.feat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--line);border:1px solid var(--line);margin-top:4rem}
+.feat-item{background:var(--off);padding:2.5rem 2rem;border-right:1px solid var(--line);transition:background .2s}
+.feat-item:last-child{border-right:none}
+.feat-item:hover{background:var(--white)}
+.feat-num{font-family:'Familjen Grotesk',sans-serif;font-size:11px;font-weight:700;color:var(--pink-deep);letter-spacing:0.06em;margin-bottom:1.5rem}
+.feat-title{font-family:'Familjen Grotesk',sans-serif;font-size:17px;font-weight:700;margin-bottom:10px}
+.feat-desc{font-size:12px;color:var(--ink2);line-height:1.8;font-weight:300}
+
+/* ORIGIN */
+.origin{padding:7rem 3rem;background:var(--white);border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:6rem;align-items:center}
+.origin-flag-row{display:flex;align-items:center;gap:10px;margin-bottom:1.5rem}
+.flag{font-size:22px}
+.flag-label{font-size:10px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted)}
+.origin-title{font-size:clamp(40px,5vw,64px);margin-bottom:1.5rem}
+.origin-title em{font-style:italic;color:var(--muted);font-weight:400}
+.origin-body{font-size:14px;line-height:1.95;color:var(--ink2);font-weight:300;margin-bottom:2.5rem}
+.origin-nums{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);padding-top:2rem;gap:2rem}
+.onum-val{font-family:'Familjen Grotesk',sans-serif;font-size:36px;font-weight:700;color:var(--ink)}
+.onum-label{font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.origin-visual{aspect-ratio:1/1;max-width:380px;background:var(--off2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;position:relative}
+.origin-visual::before{display:none}
+
+/* CTA */
+.cta{padding:8rem 3rem;text-align:center;background:var(--ink);position:relative;overflow:hidden}
+.cta-circle{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;border-radius:50%;border:1px solid rgba(255,255,255,0.05);pointer-events:none}
+.cta-circle2{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:400px;height:400px;border-radius:50%;border:1px solid rgba(255,255,255,0.05);pointer-events:none}
+.cta-season{font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--pink-mid);margin-bottom:1.5rem;position:relative}
+.cta-title{font-size:clamp(56px,9vw,120px);color:var(--white);margin-bottom:1.5rem;position:relative}
+.cta-title .pink{color:var(--pink)}
+.cta-desc{font-size:14px;font-weight:300;line-height:1.85;color:rgba(255,255,255,0.5);max-width:360px;margin:0 auto 2.5rem;position:relative}
+.cta-actions{display:flex;gap:12px;justify-content:center;position:relative}
+.btn-pink{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;padding:13px 32px;background:var(--pink);color:var(--ink);border:1px solid var(--pink);cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block}
+.btn-pink:hover{background:var(--pink-deep);border-color:var(--pink-deep);color:var(--white)}
+.btn-white-ghost{font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;padding:13px 32px;background:transparent;color:rgba(255,255,255,0.5);border:1px solid rgba(255,255,255,0.2);cursor:pointer;transition:all .2s;text-decoration:none;display:inline-block}
+.btn-white-ghost:hover{color:var(--white);border-color:var(--white)}
+
+/* FOOTER */
+footer{background:var(--ink);border-top:1px solid rgba(255,255,255,0.08);padding:2rem 3rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+.footer-logo{font-family:'Familjen Grotesk',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.1em;color:var(--white)}
+.footer-copy{font-size:11px;letter-spacing:0.06em;color:rgba(255,255,255,0.3)}
+.footer-links{display:flex;gap:2rem;align-items:center}
+.footer-links a{font-size:11px;letter-spacing:0.06em;color:rgba(255,255,255,0.3);transition:color .2s;text-decoration:none}
+.footer-links a:hover{color:var(--white)}
+.footer-ig{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,0.3);transition:color .2s;text-decoration:none}
+.footer-ig:hover{color:var(--pink)}
+.footer-ig svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.footer-ig span{font-size:11px;letter-spacing:0.06em}
+
+/* CART */
+.cart-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.2);z-index:150;opacity:0;pointer-events:none;transition:opacity .3s}
+.cart-overlay.show{opacity:1;pointer-events:all}
+.cart-panel{position:fixed;top:0;right:-460px;bottom:0;width:420px;background:var(--white);border-left:1px solid var(--line);z-index:200;transition:right .3s cubic-bezier(.4,0,.2,1);display:flex;flex-direction:column}
+.cart-panel.open{right:0}
+.cart-head{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--line)}
+.cart-head-title{font-family:'Familjen Grotesk',sans-serif;font-size:16px;font-weight:700;letter-spacing:0.06em}
+.cart-x{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;transition:color .2s}
+.cart-x:hover{color:var(--ink)}
+.cart-body{flex:1;overflow-y:auto;padding:1.5rem 2rem}
+.cart-empty{text-align:center;padding:4rem 0;color:var(--muted);font-size:13px;line-height:2;letter-spacing:0.04em}
+.cart-item{display:flex;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.cart-thumb{width:52px;height:52px;background:var(--off2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.cart-info{flex:1}
+.cart-iname{font-family:'Familjen Grotesk',sans-serif;font-size:15px;font-weight:700;margin-bottom:2px}
+.cart-imeta{font-size:11px;color:var(--muted);letter-spacing:0.04em}
+.cart-iprice{font-family:'Familjen Grotesk',sans-serif;font-size:16px;font-weight:700;color:var(--pink-deep)}
+.cart-iremove{background:none;border:none;color:var(--line2);cursor:pointer;font-size:14px;transition:color .2s}
+.cart-iremove:hover{color:var(--pink-deep)}
+.cart-foot{padding:1.5rem 2rem;border-top:1px solid var(--line)}
+.cart-total-row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+.cart-total-label{font-size:11px;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted)}
+.cart-total-val{font-family:'Familjen Grotesk',sans-serif;font-size:28px;font-weight:700}
+.cart-ship{font-size:11px;color:var(--muted);letter-spacing:0.04em;margin-bottom:1.2rem}
+.cart-btn{width:100%;font-family:'DM Sans',sans-serif;font-size:12px;letter-spacing:0.1em;text-transform:uppercase;padding:14px;background:var(--ink);color:var(--white);border:none;cursor:pointer;transition:background .2s}
+.cart-btn:hover{background:var(--pink-deep)}
+
+.toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(60px);background:var(--ink);color:var(--white);font-size:12px;letter-spacing:0.1em;text-transform:uppercase;padding:11px 28px;z-index:300;transition:transform .3s ease;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+
+/* POLICY MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:500;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(4px)}
+.modal-overlay.show{opacity:1;pointer-events:all}
+.modal-panel{position:fixed;top:50%;left:50%;transform:translate(-50%,-48%);width:min(680px,92vw);max-height:82vh;background:var(--white);border:1px solid var(--line);z-index:501;display:flex;flex-direction:column;opacity:0;transition:opacity .3s,transform .3s}
+.modal-overlay.show .modal-panel{opacity:1;transform:translate(-50%,-50%)}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:1.5rem 2rem;border-bottom:1px solid var(--line);flex-shrink:0}
+.modal-head-title{font-family:'Familjen Grotesk',sans-serif;font-size:18px;font-weight:700;letter-spacing:-0.01em}
+.modal-close{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;transition:color .2s;line-height:1}
+.modal-close:hover{color:var(--ink)}
+.modal-body{overflow-y:auto;padding:2rem 2rem 2.5rem;flex:1}
+.modal-body h3{font-family:'Familjen Grotesk',sans-serif;font-size:15px;font-weight:700;margin:1.8rem 0 0.6rem;color:var(--ink)}
+.modal-body h3:first-child{margin-top:0}
+.modal-body p{font-size:13px;line-height:1.85;color:var(--ink2);font-weight:300;margin-bottom:0.6rem}
+.modal-body ul{padding-left:1.2rem;margin-bottom:0.6rem}
+.modal-body ul li{font-size:13px;line-height:1.85;color:var(--ink2);font-weight:300;margin-bottom:3px}
+.modal-body .highlight-box{background:var(--off2);border-left:3px solid var(--pink-deep);padding:1rem 1.2rem;margin:1rem 0;border-radius:0 4px 4px 0}
+.modal-body .highlight-box p{margin:0;color:var(--ink)}
+.modal-divider{height:1px;background:var(--line);margin:1.5rem 0}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+@media(max-width:960px){
+  .hero,.light-section,.origin{grid-template-columns:1fr;padding:5rem 1.5rem}
+  nav{padding:1rem 1.5rem}
+  .nav-links .nav-link{display:none}
+  .models,.features,.cta,footer{padding:4rem 1.5rem}
+  .feat-grid{grid-template-columns:1fr 1fr}
+  .model-row{grid-template-columns:1fr}
+  .model-img-col{aspect-ratio:2/1}
+  .model-price-col{border-left:none;border-top:1px solid var(--line);flex-direction:row;align-items:center;gap:1rem;padding:1.5rem 2rem}
+  .cart-panel{width:100%;right:-100%}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo"><img class="nav-logo-img" src="images/img-01.jpg" alt="SP Bindings Logo"><span style="font-family:'Familjen Grotesk',sans-serif;font-weight:700;font-size:15px;letter-spacing:0.06em;color:var(--ink)">SP Bindings</span></div>
+  <div class="nav-links">
+    <a href="#light" class="nav-link">Why SP</a>
+    <a href="#models" class="nav-link">Models</a>
+    <a href="#origin" class="nav-link">Brand</a>
+  </div>
+  <button class="nav-cart" onclick="toggleCart()">
+    Cart <span class="cart-badge" id="navCount">0</span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="top">
+  <div class="hero-pink-blob"></div>
+  <div>
+    <div class="hero-tag"><span class="hero-tag-dot"></span>26 / 27 Season · Austria</div>
+    <h1 class="hero-title display">
+      LESS<br>
+      <span class="light">weight.</span><br>
+      MORE<br>
+      <span class="pink">mountain.</span>
+    </h1>
+    <p class="hero-desc">SP Bindings 重新定義輕量化的意義。更輕的固定器，代表更少的疲勞、更多的轉彎、更長的滑行時間。</p>
+    <div class="hero-actions">
+      <a href="#models" class="btn-fill">選購 26/27 系列</a>
+      <a href="#light" class="btn-outline">輕量化技術</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-img-frame">
+      <img id="heroImg" src="images/img-02.jpg" alt="SP Bindings" style="display:block">
+      <div class="img-ph" id="heroPh" style="display:none">
+        <svg viewBox="0 0 24 24" stroke-width="1"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>商品圖片</span>
+      </div>
+      <div class="hero-weight-pill">
+        <span class="weight-num">−30%</span>
+        <span class="weight-label">比業界平均輕</span>
+      </div>
+    </div>
+    <div class="hero-data-row">
+      <div class="hero-data-item"><div class="data-label">Origin</div><div class="data-val">AUT</div></div>
+      <div class="hero-data-item"><div class="data-label">Season</div><div class="data-val">26/27</div></div>
+      <div class="hero-data-item"><div class="data-label">Models</div><div class="data-val">3</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- LIGHTWEIGHT -->
+<section class="light-section" id="light">
+  <div>
+    <div class="light-kicker"><span>—</span> SP Lightweight Technology</div>
+    <h2 class="light-title display">更輕，<br>滑更久</h2>
+    <p class="light-desc">每少一克，都是你在山上多走的一步。SP 採用航太工程複合材料與精密鋁合金，在不犧牲強度的前提下，將重量削減到極限。</p>
+    <div class="weight-compare">
+      <div class="wc-item sp">
+        <div class="wc-brand">SP Bindings</div>
+        <div class="wc-weight">890<span class="wc-unit"> g</span></div>
+        <div class="wc-bar"><div class="wc-fill" style="width:55%"></div></div>
+        <div class="wc-label">SP PEAK · 平均重量</div>
+      </div>
+      <div class="wc-item">
+        <div class="wc-brand">業界平均</div>
+        <div class="wc-weight">1,270<span class="wc-unit"> g</span></div>
+        <div class="wc-bar"><div class="wc-fill" style="width:80%"></div></div>
+        <div class="wc-label">同硬度競品 · 平均</div>
+      </div>
+    </div>
+  </div>
+  <div class="light-right">
+    <div class="benefit-card">
+      <div class="benefit-icon" style="width:44px;height:44px;border-radius:50%;background:var(--white);border:1px solid var(--pink-mid);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;padding:2px;">
+        <img src="images/img-03.png" alt="All Day" style="width:100%;height:100%;object-fit:contain;">
+      </div>
+      <div>
+        <div class="benefit-title">全天候不疲勞</div>
+        <div class="benefit-desc">每次轉彎抬起的重量更少，腿部肌肉消耗減少約 18%，讓你最後一趟仍保持精準。</div>
+      </div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon" style="width:44px;height:44px;border-radius:50%;background:var(--white);border:1px solid var(--pink-mid);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;padding:2px;">
+        <img src="images/img-04.png" alt="Response" style="width:100%;height:100%;object-fit:contain;">
+      </div>
+      <div>
+        <div class="benefit-title">反應更靈敏</div>
+        <div class="benefit-desc">更輕的固定器讓板子的轉向慣性更低，你的每個動作都被即時傳遞，零延遲回饋。</div>
+      </div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon" style="width:44px;height:44px;border-radius:50%;background:var(--white);border:1px solid var(--pink-mid);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;padding:2px;">
+        <img src="images/img-05.png" alt="Rider" style="width:100%;height:100%;object-fit:contain;">
+      </div>
+      <div>
+        <div class="benefit-title">雪場移動省力</div>
+        <div class="benefit-desc">排隊、穿越平地、搭纜車，輕量設計讓每一步都不費力，把體力留給真正的滑行。</div>
+      </div>
+    </div>
+    <div class="benefit-card">
+      <div class="benefit-icon" style="width:44px;height:44px;border-radius:50%;background:var(--white);border:1px solid var(--pink-mid);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;padding:2px;">
+        <img src="images/img-06.png" alt="Binding Entry" style="width:100%;height:100%;object-fit:contain;">
+      </div>
+      <div>
+        <div class="benefit-title">後進式與傳統式兼具</div>
+        <div class="benefit-desc">享有後進式的快速穿脫，又不失去維持傳統式穿脫的彈性。</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MODELS -->
+<section class="models" id="models">
+  <div class="section-header">
+    <div>
+      <div class="section-label">26 / 27 Collection</div>
+      <h2 class="section-title display">Select Your Binding</h2>
+    </div>
+    <div class="section-count">3</div>
+  </div>
+  <div class="models-stack">
+
+    <div class="model-row top-pick">
+      <div class="model-img-col" id="peakImgCol" style="background:#ffffff;border-right:1px solid var(--line);display:flex;flex-direction:column;">
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#ffffff;">
+          <img id="peakDisplayImg" src="images/img-07.jpg" alt="SP PEAK" style="width:100%;height:100%;object-fit:contain;display:block;transition:opacity .2s">
+        </div>
+        <div style="border-top:1px solid var(--line);padding:12px 14px;background:#ffffff;">
+          <div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">角度 / View</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button onclick="selectPeakColor('front',this)" id="peakColorFront" title="背面"
+              style="width:28px;height:28px;border-radius:50%;background:#1a1a1a;border:2px solid var(--ink);box-shadow:0 0 0 2px var(--white),0 0 0 4px var(--ink);cursor:pointer;transition:all .15s;outline:none;">
+            </button>
+            <button onclick="selectPeakColor('side',this)" id="peakColorSide" title="側面"
+              style="width:28px;height:28px;border-radius:50%;background:#555;border:2px solid transparent;cursor:pointer;transition:all .15s;outline:none;">
+            </button>
+            <span id="peakColorLabel" style="font-size:11px;color:var(--muted);margin-left:4px;letter-spacing:0.04em;min-width:60px;">背面</span>
+          </div>
+        </div>
+      </div>
+      <div class="model-info">
+        <div>
+          <div class="model-tier-tag"><span class="tier-dot"></span>高階款 · 刻滑</div>
+          <h3 class="model-name display">SP PEAK</h3>
+          <div class="model-sub">Hardness 9 · Aluminium Baseplate · Made in Austria</div>
+          <div class="model-spec-chips">
+            <span class="chip active">鋁合金底座</span>
+            <span class="chip active">Heel Handle</span>
+            <span class="chip active">加厚 Ankle Strap</span>
+            <span class="chip">硬度 9</span>
+          </div>
+        </div>
+        <div class="model-hardness">
+          <div class="hardness-label">硬度 / Hardness</div>
+          <div class="hardness-track">
+            <div class="h-seg on"></div><div class="h-seg on"></div><div class="h-seg on"></div>
+            <div class="h-seg on"></div><div class="h-seg on"></div><div class="h-seg on"></div>
+            <div class="h-seg on"></div><div class="h-seg on"></div><div class="h-seg on"></div>
+            <div class="h-seg"></div>
+          </div>
+        </div>
+      </div>
+      <div class="model-price-col">
+        <div class="top-pick-badge">Top Model</div>
+        <div class="model-price"><span class="price-currency">NT$</span>14,000</div>
+        <div class="size-selector">
+          <div class="size-label">尺寸 / Size</div>
+          <div class="size-btns">
+            <button class="size-btn" onclick="selectSize('peak','S',this)">
+              <span class="size-code">S</span>
+              <span class="size-range">22–26 cm</span>
+            </button>
+            <button class="size-btn" onclick="selectSize('peak','M',this)">
+              <span class="size-code">M</span>
+              <span class="size-range">24–28 cm</span>
+            </button>
+            <button class="size-btn" onclick="selectSize('peak','L',this)">
+              <span class="size-code">L</span>
+              <span class="size-range">26–30 cm</span>
+            </button>
+          </div>
+        </div>
+        <button class="model-add" onclick="addToCart('peak')">加入購物車</button>
+      </div>
+    </div>
+
+    <div class="model-row">
+      <div class="model-img-col" id="teamImgCol" style="background:#ffffff;border-right:1px solid var(--line);display:flex;flex-direction:column;">
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#ffffff;">
+          <img id="teamDisplayImg" src="images/img-08.jpg" alt="SP TEAM" style="width:100%;height:100%;object-fit:contain;display:block;transition:opacity .2s">
+        </div>
+        <div style="border-top:1px solid var(--line);padding:12px 14px;background:#ffffff;">
+          <div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">顏色 / Color</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button onclick="selectTeamColor('silver',this)" id="teamColorSilver" title="銀色 Silver"
+              style="width:28px;height:28px;border-radius:50%;background:#c0c0c0;border:2px solid var(--ink);box-shadow:0 0 0 2px var(--white),0 0 0 4px var(--ink);cursor:pointer;transition:all .15s;outline:none;">
+            </button>
+            <button onclick="selectTeamColor('brown',this)" id="teamColorBrown" title="鈦棕色 Titan Brown"
+              style="width:28px;height:28px;border-radius:50%;background:#7a5c3a;border:2px solid transparent;cursor:pointer;transition:all .15s;outline:none;">
+            </button>
+            <span id="teamColorLabel" style="font-size:11px;color:var(--muted);margin-left:4px;letter-spacing:0.04em;min-width:80px;">Silver</span>
+          </div>
+        </div>
+      </div>
+      <div class="model-info">
+        <div>
+          <div class="model-tier-tag"><span class="tier-dot"></span>中高階款 · Freestyle</div>
+          <h3 class="model-name display">SP TEAM</h3>
+          <div class="model-sub">Hardness 7 · Composite Baseplate · Performance Series</div>
+          <div class="model-spec-chips">
+            <span class="chip">高強度複合底座</span>
+            <span class="chip active">Heel Handle</span>
+            <span class="chip">標準 Ankle Strap</span>
+            <span class="chip">硬度 7</span>
+          </div>
+        </div>
+        <div class="model-hardness">
+          <div class="hardness-label">硬度 / Hardness</div>
+          <div class="hardness-track">
+            <div class="h-seg on"></div><div class="h-seg on"></div><div class="h-seg on"></div>
+            <div class="h-seg on"></div><div class="h-seg on"></div><div class="h-seg on"></div>
+            <div class="h-seg on"></div><div class="h-seg"></div><div class="h-seg"></div>
+            <div class="h-seg"></div>
+          </div>
+        </div>
+      </div>
+      <div class="model-price-col">
+        <div class="model-price"><span class="price-currency">NT$</span>12,000</div>
+        <div class="size-selector">
+          <div class="size-label">尺寸 / Size</div>
+          <div class="size-btns">
+            <button class="size-btn" onclick="selectSize('team','S',this)">
+              <span class="size-code">S</span>
+              <span class="size-range">22–26 cm</span>
+            </button>
+            <button class="size-btn" onclick="selectSize('team','M',this)">
+              <span class="size-code">M</span>
+              <span class="size-range">24–28 cm</span>
+            </button>
+            <button class="size-btn" onclick="selectSize('team','L',this)">
+              <span class="size-code">L</span>
+              <span class="size-range">26–30 cm</span>
+            </button>
+          </div>
+        </div>
+        <button class="model-add" onclick="addToCart('team')">加入購物車</button>
+      </div>
+    </div>
+
+    <div class="model-row">
+      <div class="model-img-col" id="coreImgCol" style="background:#ffffff;border-right:1px solid var(--line);display:flex;flex-direction:column;">
+        <div style="flex:1;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#ffffff;position:relative;">
+          <img id="coreDisplayImg" src="images/img-09.jpg" alt="SP CORE" style="width:100%;height:100%;object-fit:contain;display:block;transition:opacity .2s">
+          <div id="corePlaceholderMsg" style="display:none;position:absolute;inset:0;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#ffffff;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--line2)" stroke-width="1" width="32" height="32"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+            <span style="font-size:10px;letter-spacing:0.1em;text-transform:uppercase;color:var(--line2)">請選擇顏色</span>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--line);padding:12px 14px;background:#ffffff;">
+          <div style="font-size:9px;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">顏色 / Color</div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button onclick="selectCoreColor('black',this)" id="coreColorBlk" title="黑色 Black"
+              style="width:28px;height:28px;border-radius:50%;background:#1a1a1a;border:2px solid transparent;cursor:pointer;transition:all .15s;outline:none;position:relative;">
+            </button>
+            <button onclick="selectCoreColor('pink',this)" id="coreColorPink" title="粉色 Pink"
+              style="width:28px;height:28px;border-radius:50%;background:#E8A8A8;border:2px solid transparent;cursor:pointer;transition:all .15s;outline:none;">
+            </button>
+            <button onclick="selectCoreColor('silver',this)" id="coreColorSilver" title="銀色 Silver"
+              style="width:28px;height:28px;border-radius:50%;background:#c0c0c0;border:2px solid transparent;cursor:pointer;transition:all .15s;outline:none;">
+            </button>
+            <span id="coreColorLabel" style="font-size:11px;color:var(--muted);margin-left:4px;letter-spacing:0.04em;min-width:60px;">Pink</span>
+          </div>
+        </div>
+      </div>
+      <div class="model-info">
+        <div>
+          <div class="model-tier-tag"><span class="tier-dot"></span>中階款 · 全山 / 雪道</div>
+          <h3 class="model-name display">SP CORE</h3>
+          <div class="model-sub">Hardness 5 · Composite Baseplate · All-Mountain</div>
+          <div class="model-spec-chips">
+            <span class="chip">高強度複合底座</span>
+            <span class="chip">標準 Ankle Strap</span>
+            <span class="chip">硬度 5</span>
+          </div>
+        </div>
+        <div class="model-hardness">
+          <div class="hardness-label">硬度 / Hardness</div>
+          <div class="hardness-track">
+            <div class="h-seg on"></div><div class="h-seg on"></div><div class="h-seg on"></div>
+            <div class="h-seg on"></div><div class="h-seg on"></div><div class="h-seg"></div>
+            <div class="h-seg"></div><div class="h-seg"></div><div class="h-seg"></div>
+            <div class="h-seg"></div>
+          </div>
+        </div>
+      </div>
+      <div class="model-price-col">
+        <div class="model-price"><span class="price-currency">NT$</span>9,000</div>
+        <div class="size-selector">
+          <div class="size-label">尺寸 / Size</div>
+          <div class="size-btns">
+            <button class="size-btn" onclick="selectSize('core','S',this)">
+              <span class="size-code">S</span>
+              <span class="size-range">22–26 cm</span>
+            </button>
+            <button class="size-btn" onclick="selectSize('core','M',this)">
+              <span class="size-code">M</span>
+              <span class="size-range">24–28 cm</span>
+            </button>
+            <button class="size-btn" onclick="selectSize('core','L',this)">
+              <span class="size-code">L</span>
+              <span class="size-range">26–30 cm</span>
+            </button>
+          </div>
+        </div>
+        <button class="model-add" onclick="addToCart('core')">加入購物車</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="section-header" style="border-color:var(--line2)">
+    <div>
+      <div class="section-label">Technology</div>
+      <h2 class="section-title display">SP 工藝</h2>
+    </div>
+  </div>
+  <div class="feat-grid">
+    <div class="feat-item">
+      <div class="feat-num">01</div>
+      <div class="feat-title">航太鋁合金底座</div>
+      <div class="feat-desc">PEAK 採用精密鋁合金底座，比傳統複合材料減重 22%，剛性提升 40%。能量傳遞直接，零損失。</div>
+    </div>
+    <div class="feat-item">
+      <div class="feat-num">02</div>
+      <div class="feat-title">Heel Handle 快扣</div>
+      <div class="feat-desc">PEAK 與 TEAM 配備人體工學 Heel Handle，穿脫時間縮短 60%。厚手套也能輕鬆操作。</div>
+    </div>
+    <div class="feat-item">
+      <div class="feat-num">03</div>
+      <div class="feat-title">加厚踝帶包覆</div>
+      <div class="feat-desc">PEAK 款加厚 Ankle Strap 均勻分壓，長時間滑行不壓痛。輕量泡棉填充，不增加多餘重量。</div>
+    </div>
+    <div class="feat-item">
+      <div class="feat-num">04</div>
+      <div class="feat-title">奧地利工藝設計</div>
+      <div class="feat-desc">每一副 SP 固定器都源自奧地利阿爾卑斯山的設計哲學——以人體工學為核心，精準計算每個角度、每條弧線，讓裝備與身體的動作完美同步。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ORIGIN -->
+<section class="origin" id="origin">
+  <div>
+    <div class="origin-flag-row"><span class="flag">🇦🇹</span><span class="flag-label">Austria · Since 1995</span></div>
+    <h2 class="origin-title display">Austrian<br><em>Precision.</em></h2>
+    <p class="origin-body">SP Bindings 誕生於奧地利阿爾卑斯山腳，三十年來只做一件事：製作讓你忘記它存在的固定器。當裝備完全融入你的動作，山才是唯一的主角。</p>
+    <div class="origin-nums">
+      <div class="origin-num"><div class="onum-val">30+</div><div class="onum-label">年製造經驗</div></div>
+      <div class="origin-num"><div class="onum-val">50+</div><div class="onum-label">國家銷售</div></div>
+      <div class="origin-num"><div class="onum-val">100%</div><div class="onum-label">奧地利設計</div></div>
+    </div>
+  </div>
+  <div class="origin-visual" style="overflow:hidden;padding:0">
+    <img src="images/img-10.jpg" alt="SP Bindings 2-in-1 Fast & Classic Entry" style="width:100%;height:100%;object-fit:cover;display:block">
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+  <div class="cta-circle"></div><div class="cta-circle2"></div>
+  <div class="cta-season">26 / 27 Season · Limited Stock</div>
+  <h2 class="cta-title display">RIDE<br><span class="pink">LIGHT.</span></h2>
+  <p class="cta-desc">26/27 季商品數量有限，熱門型號每年提早完售。現在選定你的固定器，確保開季準備就緒。</p>
+  <div class="cta-actions">
+    <a href="#models" class="btn-pink">立即選購</a>
+    <a href="#light" class="btn-white-ghost">輕量化技術</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo" style="display:flex;align-items:center;gap:10px;"><img style="height:22px;width:auto;filter:invert(1)" src="images/img-11.jpg" alt="SP Bindings Logo"><span style="font-family:'Familjen Grotesk',sans-serif;font-weight:700;font-size:14px;letter-spacing:0.06em;color:var(--white)">SP Bindings</span></div>
+  <div class="footer-copy">© 2025 SP Bindings Austria · 26/27 Collection</div>
+  <div class="footer-links">
+    <a href="#" onclick="openModal('return');return false">退換貨政策</a>
+    <a href="#" onclick="openModal('privacy');return false">隱私權政策</a>
+    <a href="#" onclick="openModal('contact');return false">聯絡我們</a>
+    <a href="https://www.instagram.com/spbinding_tw" target="_blank" class="footer-ig">
+      <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+      <span>@spbinding_tw</span>
+    </a>
+  </div>
+</footer>
+
+
+<!-- POLICY MODAL -->
+<div class="modal-overlay" id="policyOverlay" onclick="closeModal()">
+  <div class="modal-panel" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <div class="modal-head-title" id="modalTitle">退換貨政策</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- CART -->
+<div class="cart-overlay" id="cartOverlay" onclick="toggleCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-head">
+    <div class="cart-head-title">Cart</div>
+    <button class="cart-x" onclick="toggleCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody">
+    <div class="cart-empty">購物車是空的<br>選擇你的固定器</div>
+  </div>
+  <div class="cart-foot">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-val" id="cartTotal">NT$0</span>
+    </div>
+    <div class="cart-ship" id="cartShip">滿 NT$15,000 享免運費</div>
+    <button class="cart-btn" onclick="checkout()">前往結帳 →</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const MODELS={
+  peak:{name:'SP PEAK',tier:'高階 · Hardness 9',price:14000,icon:'🎿'},
+  team:{name:'SP TEAM',tier:'中高階 · Hardness 7',price:12000,icon:'🎿'},
+  core:{name:'SP CORE',tier:'中階 · Hardness 5',price:9000,icon:'🎿'},
+};
+let cart={};
+const selectedSizes={};
+function selectSize(id,size,btn){
+  selectedSizes[id]=size;
+  btn.closest('.size-btns').querySelectorAll('.size-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+function addToCart(id){
+  const size=selectedSizes[id];
+  if(!size){showToast('請先選擇尺寸');return;}
+  const key=id+'_'+size;
+  if(!cart[key]) cart[key]={id,size,qty:0};
+  cart[key].qty++;
+  updateCart();
+  showToast(MODELS[id].name+' · '+size+' — Added');
+}
+function removeFromCart(key){delete cart[key];updateCart()}
+function updateCart(){
+  const count=Object.values(cart).reduce((a,b)=>a+b.qty,0);
+  document.getElementById('navCount').textContent=count;
+  const total=Object.values(cart).reduce((s,v)=>s+MODELS[v.id].price*v.qty,0);
+  document.getElementById('cartTotal').textContent='NT$'+total.toLocaleString();
+  const remain=Math.max(0,15000-total);
+  document.getElementById('cartShip').textContent=remain>0?'再加 NT$'+remain.toLocaleString()+' 享免運費':'✓ 已達免運門檻';
+  const b=document.getElementById('cartBody');
+  if(!Object.keys(cart).length){b.innerHTML='<div class="cart-empty">購物車是空的<br>選擇你的固定器</div>';return}
+  b.innerHTML=Object.keys(cart).map(key=>{
+    const v=cart[key];
+    const m=MODELS[v.id];
+    return `<div class="cart-item">
+      <div class="cart-thumb">${m.icon}</div>
+      <div class="cart-info">
+        <div class="cart-iname">${m.name} · <span style="color:var(--pink-deep);font-weight:700">${v.size}</span></div>
+        <div class="cart-imeta">${m.tier} · ×${v.qty}</div>
+      </div>
+      <div class="cart-iprice">NT$${(m.price*v.qty).toLocaleString()}</div>
+      <button class="cart-iremove" onclick="removeFromCart('${key}')">✕</button>
+    </div>`;
+  }).join('');
+}
+function toggleCart(){
+  document.getElementById('cartPanel').classList.toggle('open');
+  document.getElementById('cartOverlay').classList.toggle('show');
+}
+function checkout(){
+  if(!Object.keys(cart).length){showToast('購物車是空的');return}
+  const lines=Object.values(cart).map(v=>`${MODELS[v.id].name} · ${v.size} ×${v.qty}`).join('\n');
+  const total=Object.values(cart).reduce((s,v)=>s+MODELS[v.id].price*v.qty,0);
+  alert(`感謝訂購 SP Bindings！\n\n${lines}\n\n合計：NT$${total.toLocaleString()}\n\n請串接綠界或藍新金流完成付款。`);
+}
+let tt;
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2200)}
+
+const MODAL_CONTENT = {
+  return: {
+    title: '退換貨政策',
+    body: `
+      <div class="highlight-box"><p>我們提供 <strong>7 天無條件退換貨</strong>保障，讓您安心選購。</p></div>
+
+      <h3>退貨條件</h3>
+      <ul>
+        <li>商品須於收貨日起 <strong>7 天內</strong>提出退貨申請</li>
+        <li>商品須為<strong>全新未使用</strong>狀態，保持原廠包裝完整</li>
+        <li>請保留原始包裝盒、說明書及所有配件</li>
+        <li>商品不得有磨損、刮傷、雪場使用痕跡或人為損壞</li>
+        <li>因尺寸問題退換貨，商品須完全未使用</li>
+      </ul>
+
+      <h3>不接受退貨的情況</h3>
+      <ul>
+        <li>商品已於雪場實際使用</li>
+        <li>商品有人為損壞、改裝或私自拆解</li>
+        <li>超過 7 天退貨期限</li>
+        <li>無法提供購買證明或訂單編號</li>
+        <li>促銷活動標示「不接受退換」之特價商品</li>
+      </ul>
+
+      <div class="modal-divider"></div>
+
+      <h3>換貨說明</h3>
+      <p>若收到商品後發現尺寸不符，可於 7 天內申請換貨。換貨以<strong>同款不同尺寸</strong>為主，庫存有限，建議盡早提出申請。換貨一次免運費，第二次起酌收 NT$100 運費。</p>
+
+      <h3>退款方式</h3>
+      <ul>
+        <li><strong>信用卡付款：</strong>退款至原付款信用卡，約 7–14 個工作天</li>
+        <li><strong>ATM / 超商付款：</strong>退款至您指定帳戶，約 5–7 個工作天</li>
+      </ul>
+
+      <h3>退貨流程</h3>
+      <p>① 透過 Instagram DM <strong>@spbinding_tw</strong> 告知訂單編號及退貨原因<br>
+      ② 收到確認信後，將商品以原包裝寄回指定地址<br>
+      ③ 收到商品並確認狀態後，3–5 個工作天內處理退款</p>
+
+      <div class="highlight-box"><p>退貨運費由買方負擔。若因商品瑕疵或寄送錯誤，運費由 SP Bindings Taiwan 全額負擔。</p></div>
+
+      <h3>商品瑕疵 / 保固</h3>
+      <p>所有 SP Bindings 產品享有<strong>一年原廠保固</strong>，涵蓋材料及製造瑕疵。保固不包含正常磨耗、雪場碰撞損壞或人為因素造成的損壞。如有保固疑問，請附上照片聯絡我們。</p>
+    `
+  },
+  privacy: {
+    title: '隱私權政策',
+    body: `
+      <p>SP Bindings Taiwan（以下簡稱「本公司」）重視您的個人資料保護，本政策說明我們如何收集、使用及保護您的資訊。</p>
+
+      <h3>收集的資訊</h3>
+      <ul>
+        <li><strong>訂單資訊：</strong>姓名、收件地址、電話、電子郵件</li>
+        <li><strong>付款資訊：</strong>透過第三方金流（綠界科技）處理，本公司不儲存信用卡資訊</li>
+        <li><strong>瀏覽資訊：</strong>IP 位址、瀏覽器類型、造訪頁面（用於改善網站體驗）</li>
+      </ul>
+
+      <h3>資訊使用方式</h3>
+      <ul>
+        <li>處理訂單、出貨及售後服務</li>
+        <li>發送訂單確認及出貨通知</li>
+        <li>回覆客戶詢問</li>
+        <li>改善產品與服務品質</li>
+        <li>經您同意後，發送新品及優惠資訊</li>
+      </ul>
+
+      <h3>資料保護</h3>
+      <p>本網站採用 SSL 加密技術保護傳輸中的個人資料。我們不會將您的個人資料出售、出租或以任何方式提供給第三方，除非法律要求或為完成交易所必要（如物流公司）。</p>
+
+      <h3>Cookie 使用</h3>
+      <p>本網站使用 Cookie 提升瀏覽體驗。您可透過瀏覽器設定停用 Cookie，但部分功能可能受到影響。</p>
+
+      <h3>您的權利</h3>
+      <p>您可隨時要求查閱、更正或刪除您的個人資料，請來信 <strong>service@spbindings.com.tw</strong> 提出申請，我們將於 7 個工作天內回覆。</p>
+
+      <h3>政策更新</h3>
+      <p>本政策如有變更，將於本頁面公告。繼續使用本網站即表示您同意更新後的條款。</p>
+    `
+  },
+  contact: {
+    title: '聯絡我們',
+    body: `
+      <div class="highlight-box"><p>有任何問題或需要協助，歡迎透過以下方式聯絡我們，我們將於 <strong>1–2 個工作天</strong>內回覆。</p></div>
+
+      <h3>客服信箱</h3>
+      <p><strong>service@spbindings.com.tw</strong><br>適合：訂單查詢、退換貨申請、產品諮詢</p>
+
+      <h3>Instagram</h3>
+      <p><strong>@spbinding_tw</strong><br>適合：快速詢問、新品資訊、活動消息<br>
+      <a href="https://www.instagram.com/spbinding_tw" target="_blank" style="color:var(--pink-deep);font-size:13px">前往 Instagram →</a></p>
+
+      <div class="modal-divider"></div>
+
+      <h3>客服時間</h3>
+      <p>週一至週五　10:00 – 18:00<br>
+      國定假日及例假日不提供客服，將於下個工作日回覆。</p>
+
+      <h3>常見問題</h3>
+      <p><strong>Q：如何確認我的訂單？</strong><br>
+      訂單成立後，系統將自動寄送確認信至您的電子郵件。若未收到，請確認垃圾郵件匣或來信告知。</p>
+
+      <p><strong>Q：出貨需要多久？</strong><br>
+      確認付款後 1–3 個工作天出貨，全台灣約 2–4 個工作天到貨。</p>
+
+      <p><strong>Q：如何選擇正確尺寸？</strong><br>
+      請參考商品頁的尺寸對照表：S（靴子 22–26cm）、M（24–28cm）、L（26–30cm）。如有疑問歡迎來信或 DM 詢問。</p>
+
+      <p><strong>Q：可以門市取貨嗎？</strong><br>
+      目前僅提供宅配服務，暫無實體門市取貨選項。</p>
+    `
+  }
+};
+
+function openModal(type) {
+  const content = MODAL_CONTENT[type];
+  document.getElementById('modalTitle').textContent = content.title;
+  document.getElementById('modalBody').innerHTML = content.body;
+  document.getElementById('policyOverlay').classList.add('show');
+  document.body.style.overflow = 'hidden';
+}
+function closeModal() {
+  document.getElementById('policyOverlay').classList.remove('show');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+const PEAK_IMGS = {
+  front: { src: 'images/img-12.jpg', label: '背面' },
+  side:  { src: 'images/img-13.jpg', label: '側面' },
+};
+function selectPeakColor(view, btn) {
+  const img = document.getElementById('peakDisplayImg');
+  img.style.opacity = '0';
+  setTimeout(() => { img.src = PEAK_IMGS[view].src; img.style.opacity = '1'; }, 150);
+  document.getElementById('peakColorLabel').textContent = PEAK_IMGS[view].label;
+  ['Front','Side'].forEach(k => {
+    const el = document.getElementById('peakColor'+k);
+    if(el){ el.style.border='2px solid transparent'; el.style.boxShadow='none'; }
+  });
+  btn.style.border = '2px solid var(--ink)';
+  btn.style.boxShadow = '0 0 0 2px var(--white), 0 0 0 4px var(--ink)';
+}
+
+const TEAM_IMGS = {
+  silver: { src: 'images/img-14.jpg', label: 'Silver' },
+  brown:  { src: 'images/img-15.jpg',  label: 'Titan Brown' },
+};
+function selectTeamColor(color, btn) {
+  const img = document.getElementById('teamDisplayImg');
+  img.style.opacity = '0';
+  setTimeout(() => { img.src = TEAM_IMGS[color].src; img.style.opacity = '1'; }, 150);
+  document.getElementById('teamColorLabel').textContent = TEAM_IMGS[color].label;
+  ['Silver','Brown'].forEach(k => {
+    const el = document.getElementById('teamColor'+k);
+    if(el){ el.style.border='2px solid transparent'; el.style.boxShadow='none'; }
+  });
+  btn.style.border = '2px solid var(--ink)';
+  btn.style.boxShadow = '0 0 0 2px var(--white), 0 0 0 4px var(--ink)';
+}
+const CORE_IMGS = {
+  black: { src: 'images/img-16.jpg', label: 'Black' },
+  pink:  { src: 'images/img-17.jpg', label: 'Pink' },
+  silver:{ src: 'images/img-18.jpg', label: 'Silver' },
+}
+let selectedCoreColor = 'pink';
+function selectCoreColor(color, btn) {
+  selectedCoreColor = color;
+  const img = document.getElementById('coreDisplayImg');
+  img.style.opacity = '0';
+  setTimeout(() => {
+    img.src = CORE_IMGS[color].src;
+    img.style.opacity = '1';
+  }, 150);
+  document.getElementById('coreColorLabel').textContent = CORE_IMGS[color].label;
+  ['Blk','Pink','Silver'].forEach(c => {
+    const el = document.getElementById('coreColor'+c);
+    if(el) el.style.border = '2px solid transparent';
+    if(el) el.style.boxShadow = 'none';
+  });
+  btn.style.border = '2px solid var(--ink)';
+  btn.style.boxShadow = '0 0 0 2px var(--white), 0 0 0 4px var(--ink)';
+}
+// Set default selected state on load
+document.addEventListener('DOMContentLoaded', () => {
+  const defaultBtn = document.getElementById('coreColorPink');
+  if(defaultBtn) {
+    defaultBtn.style.border = '2px solid var(--ink)';
+    defaultBtn.style.boxShadow = '0 0 0 2px var(--white), 0 0 0 4px var(--ink)';
+  }
+});
+</script>
+</body>
+</html>
